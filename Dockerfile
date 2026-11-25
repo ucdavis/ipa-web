@@ -1,4 +1,4 @@
-FROM gradle:8.14.7-jdk21-corretto-al2023 AS builder
+FROM gradle:9.9.2-jdk21-corretto-al2023 AS builder
 WORKDIR /usr/src
 
 # cache dependencies
