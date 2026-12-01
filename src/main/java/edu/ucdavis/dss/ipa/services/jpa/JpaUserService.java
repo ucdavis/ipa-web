@@ -94,6 +94,10 @@ public class JpaUserService implements UserService {
 				user.setIamId(Long.valueOf(iamId));
 			}
 
+			if (dwPerson.getdFullName() != null && dwPerson.getdFullName().length() > 0) {
+				user.setDisplayName(dwPerson.getdFullName());
+			}
+
 			if (dwPerson.getdFirstName() != null && dwPerson.getdFirstName().length() > 0) {
 				user.setFirstName(dwPerson.getdFirstName());
 			} else {
