@@ -2,11 +2,13 @@ package edu.ucdavis.dss.ipa.api.components.budget.views;
 
 import static edu.ucdavis.dss.ipa.entities.enums.BudgetSummary.*;
 import static edu.ucdavis.dss.ipa.entities.enums.FundType.ADDITIONAL_DEANS_OFFICE;
+import static edu.ucdavis.dss.ipa.entities.enums.FundType.APPROVED_FTE_BUDGET;
 import static edu.ucdavis.dss.ipa.entities.enums.FundType.CLASS_CANCELLED;
 import static edu.ucdavis.dss.ipa.entities.enums.FundType.DEANS_OFFICE;
 import static edu.ucdavis.dss.ipa.entities.enums.FundType.EXTERNAL_BUYOUT;
 import static edu.ucdavis.dss.ipa.entities.enums.FundType.INTERNAL_BUYOUT;
 import static edu.ucdavis.dss.ipa.entities.enums.FundType.NOT_GENT;
+import static edu.ucdavis.dss.ipa.entities.enums.FundType.NOT_LXXX002;
 import static edu.ucdavis.dss.ipa.entities.enums.FundType.OTHER;
 import static edu.ucdavis.dss.ipa.entities.enums.FundType.RANGE_ADJUSTMENT;
 import static edu.ucdavis.dss.ipa.entities.enums.FundType.TOTAL;
@@ -131,6 +133,8 @@ public class BudgetComparisonExcelView extends AbstractXlsxView {
             ExcelHelper.writeRowToSheet(report, Arrays.asList(EXTERNAL_BUYOUT.getDescription(), getFund(previousFunds, EXTERNAL_BUYOUT), "", "", "", EXTERNAL_BUYOUT.getDescription(), getFund(currentFunds, EXTERNAL_BUYOUT), "", "", "", EXTERNAL_BUYOUT.getDescription(), getFund(currentFunds, EXTERNAL_BUYOUT).subtract(getFund(previousFunds, EXTERNAL_BUYOUT)), getPercentChange(getFund(previousFunds, EXTERNAL_BUYOUT), getFund(currentFunds, EXTERNAL_BUYOUT))));
             ExcelHelper.writeRowToSheet(report, Arrays.asList(ADDITIONAL_DEANS_OFFICE.getDescription(), getFund(previousFunds, ADDITIONAL_DEANS_OFFICE), "", "", "", ADDITIONAL_DEANS_OFFICE.getDescription(), getFund(currentFunds, ADDITIONAL_DEANS_OFFICE), "", "", "", ADDITIONAL_DEANS_OFFICE.getDescription(), getFund(currentFunds, ADDITIONAL_DEANS_OFFICE).subtract(getFund(previousFunds, ADDITIONAL_DEANS_OFFICE)), getPercentChange(getFund(previousFunds, ADDITIONAL_DEANS_OFFICE), getFund(currentFunds, ADDITIONAL_DEANS_OFFICE))));
             ExcelHelper.writeRowToSheet(report, Arrays.asList(NOT_GENT.getDescription(), getFund(previousFunds, NOT_GENT), "", "", "", NOT_GENT.getDescription(), getFund(currentFunds, NOT_GENT), "", "", "", NOT_GENT.getDescription(), getFund(currentFunds, NOT_GENT).subtract(getFund(previousFunds, NOT_GENT)), getPercentChange(getFund(previousFunds, NOT_GENT), getFund(currentFunds, NOT_GENT))));
+            ExcelHelper.writeRowToSheet(report, Arrays.asList(APPROVED_FTE_BUDGET.getDescription(), getFund(previousFunds, APPROVED_FTE_BUDGET), "", "", "", APPROVED_FTE_BUDGET.getDescription(), getFund(currentFunds, APPROVED_FTE_BUDGET), "", "", "", APPROVED_FTE_BUDGET.getDescription(), getFund(currentFunds, APPROVED_FTE_BUDGET).subtract(getFund(previousFunds, APPROVED_FTE_BUDGET)), getPercentChange(getFund(previousFunds, APPROVED_FTE_BUDGET), getFund(currentFunds, APPROVED_FTE_BUDGET))));
+            ExcelHelper.writeRowToSheet(report, Arrays.asList(NOT_LXXX002.getDescription(), getFund(previousFunds, NOT_LXXX002), "", "", "", NOT_LXXX002.getDescription(), getFund(currentFunds, NOT_LXXX002), "", "", "", NOT_LXXX002.getDescription(), getFund(currentFunds, NOT_LXXX002).subtract(getFund(previousFunds, NOT_LXXX002)), getPercentChange(getFund(previousFunds, NOT_LXXX002), getFund(currentFunds, NOT_LXXX002))));
             ExcelHelper.writeRowToSheet(report, Arrays.asList("", getFund(previousFunds, TOTAL), "", "", "", "", getFund(currentFunds, TOTAL), "", "", "", "", getFund(currentFunds, TOTAL).subtract(getFund(previousFunds, TOTAL))));
             ExcelHelper.writeRowToSheet(report, Arrays.asList(""));
 

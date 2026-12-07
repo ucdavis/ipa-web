@@ -10,7 +10,9 @@ public enum FundType {
     OTHER(6, "Other Funds"),
     EXTERNAL_BUYOUT(7, "External Buyout"),
     ADDITIONAL_DEANS_OFFICE(8, "Additional Funds From Dean's Office"),
-    NOT_GENT(9, "Funds not in GENT Account");
+    NOT_GENT(9, "Funds not in GENT Account"),
+    APPROVED_FTE_BUDGET(10, "Approved FTE Budget"),
+    NOT_LXXX002(11, "Funds Not in LXXX002");
 
     private final long id;
     private final String description;
