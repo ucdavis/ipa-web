@@ -54,6 +54,12 @@ public class LineItemDeserializer extends JsonDeserializer<Object> {
             lineItem.setTeachingAssignment(teachingAssignment);
         }
 
+        if (node.hasNonNull("sectionGroupCostId")) {
+            SectionGroupCost sectionGroupCost = new SectionGroupCost();
+            sectionGroupCost.setId(node.get("sectionGroupCostId").longValue());
+            lineItem.setSectionGroupCost(sectionGroupCost);
+        }
+
         if (node.has("description")) {
             lineItem.setDescription(node.get("description").textValue());
         }

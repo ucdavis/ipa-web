@@ -138,12 +138,14 @@ public class JpaBudgetScenarioService implements BudgetScenarioService {
         budgetScenario = budgetScenarioRepository.save(budgetScenario);
 
         List<SectionGroupCost> sectionGroupCostList = budgetScenario.getSectionGroupCosts();
+        Map<Long, SectionGroupCost> sectionGroupCostsByOriginalId = new HashMap<>();
 
         // Clone sectionGroupCosts
         for(SectionGroupCost originalSectionGroupCost : originalBudgetScenario.getSectionGroupCosts()) {
             SectionGroupCost sectionGroupCost = sectionGroupCostService.createOrUpdateFrom(originalSectionGroupCost, budgetScenario);
             sectionGroupCostInstructorService.copyInstructors(workgroupId, originalSectionGroupCost, sectionGroupCost);
             sectionGroupCostList.add(sectionGroupCost);
+            sectionGroupCostsByOriginalId.put(originalSectionGroupCost.getId(), sectionGroupCost);
         }
 
         budgetScenario.setSectionGroupCosts(sectionGroupCostList);
@@ -152,7 +154,7 @@ public class JpaBudgetScenarioService implements BudgetScenarioService {
         // Clone lineItems if option is selected
         if (copyFunds) {
             List<LineItem> lineItems = budgetScenario.getLineItems();
-            lineItems.addAll(lineItemService.duplicateFunds(budgetScenario, originalBudgetScenario));
+            lineItems.addAll(lineItemService.duplicateFunds(budgetScenario, originalBudgetScenario, sectionGroupCostsByOriginalId));
             budgetScenario.setLineItems(lineItems);
         }
         List<ExpenseItem> expenseItems = budgetScenario.getExpenseItems();
@@ -193,6 +195,7 @@ public class JpaBudgetScenarioService implements BudgetScenarioService {
         budgetRequestScenario = budgetScenarioRepository.save(budgetRequestScenario);
 
         List<SectionGroupCost> sectionGroupCostList = budgetRequestScenario.getSectionGroupCosts();
+        Map<Long, SectionGroupCost> sectionGroupCostsByOriginalId = new HashMap<>();
         for (SectionGroupCost originalSectionGroupCost : originalScenario.getSectionGroupCosts()) {
             SectionGroupCost newSectionGroupCost = sectionGroupCostService.createOrUpdateFrom(originalSectionGroupCost, budgetRequestScenario);
 
@@ -200,12 +203,13 @@ public class JpaBudgetScenarioService implements BudgetScenarioService {
             sectionGroupCostInstructorService.copyInstructors(workgroupId, originalSectionGroupCost, newSectionGroupCost);
 
             sectionGroupCostList.add(newSectionGroupCost);
+            sectionGroupCostsByOriginalId.put(originalSectionGroupCost.getId(), newSectionGroupCost);
         }
         budgetRequestScenario.setSectionGroupCosts(sectionGroupCostList);
 
         List<LineItem> lineItemList = budgetRequestScenario.getLineItems();
         for (LineItem originalLineItem : originalScenario.getLineItems()) {
-            LineItem newLineItem = lineItemService.createDuplicate(originalLineItem, budgetRequestScenario);
+            LineItem newLineItem = lineItemService.createDuplicate(originalLineItem, budgetRequestScenario, sectionGroupCostsByOriginalId);
 
             lineItemCommentService.copyComments(originalLineItem, newLineItem);
             lineItemList.add(newLineItem);

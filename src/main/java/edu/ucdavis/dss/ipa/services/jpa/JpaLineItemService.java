@@ -2,6 +2,7 @@ package edu.ucdavis.dss.ipa.services.jpa;
 
 import edu.ucdavis.dss.ipa.entities.BudgetScenario;
 import edu.ucdavis.dss.ipa.entities.LineItem;
+import edu.ucdavis.dss.ipa.entities.SectionGroupCost;
 import edu.ucdavis.dss.ipa.repositories.LineItemRepository;
 import edu.ucdavis.dss.ipa.services.LineItemService;
 import org.springframework.stereotype.Service;
@@ -10,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import jakarta.inject.Inject;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class JpaLineItemService implements LineItemService {
@@ -50,6 +52,7 @@ public class JpaLineItemService implements LineItemService {
         lineItem.setNotes(lineItemDTO.getNotes());
         lineItem.setDescription(lineItemDTO.getDescription());
         lineItem.setTeachingAssignment(lineItemDTO.getTeachingAssignment());
+        lineItem.setSectionGroupCost(lineItemDTO.getSectionGroupCost());
         lineItem.setHidden(lineItemDTO.getHidden());
 
         return lineItemRepository.save(lineItem);
@@ -77,12 +80,13 @@ public class JpaLineItemService implements LineItemService {
         originalLineItem.setTermCode(lineItem.getTermCode());
         originalLineItem.setHidden(lineItem.getHidden());
         originalLineItem.setLocked(lineItem.getLocked());
+        originalLineItem.setSectionGroupCost(lineItem.getSectionGroupCost());
 
         return this.lineItemRepository.save(originalLineItem);
     }
 
     @Override
-    public LineItem createDuplicate(LineItem originalLineItem, BudgetScenario budgetScenario) {
+    public LineItem createDuplicate(LineItem originalLineItem, BudgetScenario budgetScenario, Map<Long, SectionGroupCost> sectionGroupCostsByOriginalId) {
         LineItem lineItem = new LineItem();
 
         lineItem.setBudgetScenario(budgetScenario);
@@ -97,6 +101,10 @@ public class JpaLineItemService implements LineItemService {
         lineItem.setTermCode(originalLineItem.getTermCode());
         lineItem.setHidden(originalLineItem.getHidden());
         lineItem.setTeachingAssignment(originalLineItem.getTeachingAssignment());
+
+        if (originalLineItem.getSectionGroupCost() != null) {
+            lineItem.setSectionGroupCost(sectionGroupCostsByOriginalId.get(originalLineItem.getSectionGroupCost().getId()));
+        }
 
         return this.lineItemRepository.save(lineItem);
     }
@@ -125,11 +133,11 @@ public class JpaLineItemService implements LineItemService {
     }
 
     @Override
-    public List<LineItem> duplicateFunds(BudgetScenario budgetScenario, BudgetScenario originalBudgetScenario) {
+    public List<LineItem> duplicateFunds(BudgetScenario budgetScenario, BudgetScenario originalBudgetScenario, Map<Long, SectionGroupCost> sectionGroupCostsByOriginalId) {
         List<LineItem> lineItems = new ArrayList<>();
 
         for (LineItem originalLineItem : originalBudgetScenario.getLineItems()) {
-            LineItem lineItem = this.createDuplicate(originalLineItem, budgetScenario);
+            LineItem lineItem = this.createDuplicate(originalLineItem, budgetScenario, sectionGroupCostsByOriginalId);
             lineItems.add(lineItem);
         }
 

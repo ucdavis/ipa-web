@@ -29,6 +29,7 @@ public class LineItem extends BaseEntity {
     private List<LineItemComment> lineItemComments = new ArrayList<>();
     private Boolean hidden = false, locked = false;
     private TeachingAssignment teachingAssignment;
+    private SectionGroupCost sectionGroupCost;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -100,6 +101,17 @@ public class LineItem extends BaseEntity {
 
     public void setTeachingAssignment(TeachingAssignment teachingAssignment) {
         this.teachingAssignment = teachingAssignment;
+    }
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "SectionGroupCostId", nullable = true)
+    @JsonIgnore
+    public SectionGroupCost getSectionGroupCost() {
+        return sectionGroupCost;
+    }
+
+    public void setSectionGroupCost(SectionGroupCost sectionGroupCost) {
+        this.sectionGroupCost = sectionGroupCost;
     }
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -184,6 +196,16 @@ public class LineItem extends BaseEntity {
     public Long getTeachingAssignmentIdIfExists() {
         if(teachingAssignment != null) {
             return teachingAssignment.getId();
+        } else {
+            return null;
+        }
+    }
+
+    @JsonProperty("sectionGroupCostId")
+    @Transient
+    public Long getSectionGroupCostIdIfExists() {
+        if (sectionGroupCost != null) {
+            return sectionGroupCost.getId();
         } else {
             return null;
         }
