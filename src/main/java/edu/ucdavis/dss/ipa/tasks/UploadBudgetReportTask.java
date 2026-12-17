@@ -6,6 +6,7 @@ import edu.ucdavis.dss.ipa.entities.BudgetScenario;
 import edu.ucdavis.dss.ipa.entities.WorkloadAssignment;
 import edu.ucdavis.dss.ipa.entities.WorkloadSnapshot;
 import edu.ucdavis.dss.ipa.repositories.BudgetScenarioRepository;
+import edu.ucdavis.dss.ipa.services.ScheduleService;
 import edu.ucdavis.dss.ipa.services.WorkloadAssignmentService;
 import edu.ucdavis.dss.ipa.services.WorkloadSnapshotService;
 import edu.ucdavis.dss.ipa.utilities.EmailService;
@@ -24,7 +25,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * Daily dump of Budget Requests and corresponding Workload Snapshots to Box folder
- * FY 26-27: Live Data scenarios, Approved requests, latest and Approved Workload Snapshots
+ * FY 26-27: Live Data scenarios, Approved requests, Live Data workload, and Approved Workload Snapshots
  * FY 27-28: latest Budget Requests and latest Workload Snapshots
  */
 @Service
@@ -52,6 +53,8 @@ public class UploadBudgetReportTask {
     private WorkloadSummaryReportViewFactory workloadSummaryReportViewFactory;
     @Inject
     private WorkloadAssignmentService workloadAssignmentService;
+    @Inject
+    private ScheduleService scheduleService;
 
 
     // Run every night at 10pm
@@ -76,7 +79,7 @@ public class UploadBudgetReportTask {
             List<BudgetScenario> liveDataScenarios = new ArrayList<>();
             List<BudgetScenario> approvedBudgetRequests = new ArrayList<>();
             List<BudgetScenario> latestNextYearBudgetRequests = new ArrayList<>();
-            List<WorkloadSnapshot> latestWorkloadSnapshots = new ArrayList<>();
+            List<WorkloadAssignment> liveWorkloadAssignments = new ArrayList<>();
             List<WorkloadSnapshot> approvedWorkloadSnapshots = new ArrayList<>();
             List<WorkloadSnapshot> latestNextYearWorkloadSnapshots = new ArrayList<>();
 
@@ -98,11 +101,14 @@ public class UploadBudgetReportTask {
                     .max(Comparator.comparing(BudgetScenario::getCreationDate))
                     .ifPresent(latestNextYearBudgetRequests::add);
 
+                // generateWorkloadAssignments() fails if the workgroup has no schedule for the year
+                if (scheduleService.findByWorkgroupIdAndYear(workgroupId, CURRENT_YEAR) != null) {
+                    liveWorkloadAssignments.addAll(
+                        workloadAssignmentService.generateWorkloadAssignments(workgroupId, CURRENT_YEAR, true));
+                }
+
                 List<WorkloadSnapshot> workloadSnapshots =
                     workloadSnapshotService.findByWorkgroupIdAndYear(workgroupId, CURRENT_YEAR);
-
-                workloadSnapshots.stream().max(Comparator.comparing(WorkloadSnapshot::getCreatedAt))
-                    .ifPresent(latestWorkloadSnapshots::add);
 
                 // each workload snapshot belongs to the budget request it was created with
                 workloadSnapshots.stream().filter(ws -> ws.getBudgetScenario().getApproved()).findFirst()
@@ -118,14 +124,15 @@ public class UploadBudgetReportTask {
             byte[] liveDataReport = budgetViewFactory.createBudgetExcelView(liveDataScenarios).toByteArray();
             byte[] approvedReport = budgetViewFactory.createBudgetExcelView(approvedBudgetRequests).toByteArray();
             byte[] nextYearReport = budgetViewFactory.createBudgetExcelView(latestNextYearBudgetRequests).toByteArray();
-            byte[] workloadReport = createWorkloadReport(latestWorkloadSnapshots);
+            byte[] liveWorkloadReport =
+                workloadSummaryReportViewFactory.generateWorkloadSummaryReportBytesFromAssignments(liveWorkloadAssignments);
             byte[] approvedWorkloadReport = createWorkloadReport(approvedWorkloadSnapshots);
             byte[] nextYearWorkloadReport = createWorkloadReport(latestNextYearWorkloadSnapshots);
 
             sendSpreadsheet("Budget Report Upload", "Budget Report Download_FY26-27 Live Data.xlsx", liveDataReport);
             sendSpreadsheet("Budget Report Upload", "Budget Report Download_FY26-27 Approved.xlsx", approvedReport);
             sendSpreadsheet("Workload Snapshot Upload", "26-27 Workload Approved Snapshot.xlsx", approvedWorkloadReport);
-            sendSpreadsheet("Workload Snapshot Upload", "26-27 Workload Initial Snapshot.xlsx", workloadReport);
+            sendSpreadsheet("Workload Snapshot Upload", "26-27 Workload Live Data.xlsx", liveWorkloadReport);
             sendSpreadsheet("Budget Report Upload", "Budget Report Download_FY27-28 Initial.xlsx", nextYearReport);
             sendSpreadsheet("Workload Snapshot Upload", "27-28 Workload Initial Snapshot.xlsx", nextYearWorkloadReport);
         } catch (Exception e) {
