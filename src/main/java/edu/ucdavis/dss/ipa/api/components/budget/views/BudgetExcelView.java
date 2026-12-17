@@ -115,7 +115,7 @@ public class BudgetExcelView extends AbstractXlsxView {
         ));
 
         Sheet fundsSheet = workbook.createSheet("Funds");
-        fundsSheet = ExcelHelper.setSheetHeader(fundsSheet, Arrays.asList("Year", "Department", "Scenario Name", "Term", "Type", "Category", "Description", "Notes", "Comments", "Account Number", "Document Number", "Amount"));
+        fundsSheet = ExcelHelper.setSheetHeader(fundsSheet, Arrays.asList("Year", "Department", "Scenario Name", "Term", "Type", "Category", "Description", "Notes", "Comments", "Account Number", "Document Number", "Amount", "Linked Course"));
 
         Sheet expensesSheet = workbook.createSheet("Other Costs");
         expensesSheet = ExcelHelper.setSheetHeader(expensesSheet,
@@ -285,6 +285,13 @@ public class BudgetExcelView extends AbstractXlsxView {
                 String termCode = lineItem.getTermCode() != null ? Term.getRegistrarName(lineItem.getTermCode()) : "";
                 String type = lineItem.getLineItemType() != null ? lineItem.getLineItemType().getDescription() : "";
 
+                SectionGroupCost linkedSectionGroupCost = lineItem.getSectionGroupCost();
+                String linkedCourse = linkedSectionGroupCost != null
+                    ? linkedSectionGroupCost.getSubjectCode() + " " + linkedSectionGroupCost.getCourseNumber() + " "
+                        + linkedSectionGroupCost.getSequencePattern() + " - "
+                        + Term.getFullName(linkedSectionGroupCost.getTermCode())
+                    : "";
+
                 List<Object> cellValues = Arrays.asList(
                         year,
                         budgetScenarioExcelView.getWorkgroup().getName(),
@@ -297,7 +304,8 @@ public class BudgetExcelView extends AbstractXlsxView {
                         String.join("\n\r\n\r", comments),
                         lineItem.getAccountNumber(),
                         lineItem.getDocumentNumber(),
-                        lineItem.getAmount());
+                        lineItem.getAmount(),
+                        linkedCourse);
                 fundsSheet = ExcelHelper.writeRowToSheet(fundsSheet, cellValues);
             }
 
